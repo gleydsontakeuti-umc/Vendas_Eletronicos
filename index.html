@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Controle de Vendas - Loja</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+        
+        body {
+            background: #f5f5f5;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        header {
+            background: #2c3e50;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        
+        nav {
+            background: #34495e;
+            padding: 10px;
+        }
+        
+        .nav-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .nav-btn {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .nav-btn:hover {
+            background: #2980b9;
+        }
+        
+        .nav-btn.active {
+            background: #2ecc71;
+        }
+        
+        .page {
+            display: none;
+            padding: 20px;
+        }
+        
+        .page.active {
+            display: block;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        
+        textarea {
+            height: 80px;
+            resize: vertical;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .btn-primary {
+            background: #2ecc71;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #27ae60;
+        }
+        
+        .btn-secondary {
+            background: #95a5a6;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #7f8c8d;
+        }
+        
+        .search-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .search-box input {
+            flex: 1;
+        }
+        
+        .search-box button {
+            padding: 10px 20px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+        
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        th {
+            background: #f8f9fa;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .actions {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .action-btn {
+            padding: 5px 10px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        
+        .edit-btn {
+            background: #f39c12;
+            color: white;
+        }
+        
+        .delete-btn {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .info-btn {
+            background: #3498db;
+            color: white;
+        }
+        
+        .message {
+            padding: 10px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+            display: none;
+        }
+        
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-size: 14px;
+            border-top: 1px solid #eee;
+        }
+        
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+        
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 0;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            background: #2c3e50;
+            color: white;
+            border-radius: 10px 10px 0 0;
+        }
+        
+        .modal-header h3 {
+            margin: 0;
+            font-size: 18px;
+        }
+        
+        .close-modal {
+            font-size: 28px;
+            cursor: pointer;
+            color: white;
+        }
+        
+        .close-modal:hover {
+            color: #ddd;
+        }
+        
+        .modal-body {
+            padding: 20px;
+        }
+        
+        .info-section {
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .info-section h4 {
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+        
+        .info-item {
+            margin-bottom: 10px;
+        }
+        
+        .info-label {
+            font-weight: bold;
+            color: #333;
+            display: block;
+            margin-bottom: 3px;
+        }
+        
+        .info-value {
+            color: #666;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .status-disponivel {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status-vendido {
+            background: #cce5ff;
+            color: #004085;
+        }
+        
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .nav-buttons {
+                flex-direction: column;
+            }
+            
+            .nav-btn {
+                width: 100%;
+            }
+            
+            th, td {
+                padding: 8px;
+                font-size: 12px;
+            }
+            
+            .actions {
+                flex-direction: column;
+            }
+            
+            .modal-content {
+                width: 95%;
+                margin: 10% auto;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .search-box {
+                flex-direction: column;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Controle de Vendas - Loja</h1>
+            <p>Sistema para controle de aparelhos e vendas</p>
+        </header>
+        
+        <nav>
+            <div class="nav-buttons">
+                <button class="nav-btn active" data-page="cadastro">Cadastrar Aparelho</button>
+                <button class="nav-btn" data-page="venda">Registrar Venda</button>
+                <button class="nav-btn" data-page="consulta">Consultar Aparelhos</button>
+            </div>
+        </nav>
+        
+        <div id="message" class="message"></div>
+        
+        <!-- Página 1: Cadastro -->
+        <section id="cadastro" class="page active">
+            <h2>Cadastro de Aparelho</h2>
+            <form id="form-cadastro">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="tipo">Tipo de Aparelho *</label>
+                        <select id="tipo" required>
+                            <option value="">Selecione...</option>
+                            <option value="Microondas">Microondas</option>
+                            <option value="Ventilador">Ventilador</option>
+                            <option value="Secador de cabelo">Secador de cabelo</option>
+                            <option value="Chapinha">Chapinha</option>
+                            <option value="Air fryer"> Air fryer</option>
+                            <option value="Furadeira">Furadeira</option>
+                            <option value="Sanduicheira">Sanduicheira</option>
+                            <option value="Outro">Outro</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="modelo">Modelo *</label>
+                        <input type="text" id="modelo" required placeholder="Ex: iPhone 12">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="numeroSerie">Número de Série *</label>
+                        <input type="text" id="numeroSerie" required placeholder="Ex: SN123456">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="data">Data de Entrada *</label>
+                        <input type="date" id="data" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="problema">Problema Relatado *</label>
+                    <textarea id="problema" required placeholder="Descreva o problema..."></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="solucao">Solução</label>
+                    <textarea id="solucao" placeholder="Descreva a solução..."></textarea>
+                </div>
+                
+                <div class="button-group">
+                    <button type="submit" class="btn btn-primary">Salvar Aparelho</button>
+                    <button type="button" id="cancelar-cadastro" class="btn btn-secondary">Limpar</button>
+                </div>
+            </form>
+        </section>
+        
+        <!-- Página 2: Venda -->
+        <section id="venda" class="page">
+            <h2>Registrar Venda</h2>
+            <form id="form-venda">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="modeloVenda">Aparelho para Venda *</label>
+                        <select id="modeloVenda" required>
+                            <option value="">Selecione um aparelho...</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="comprador">Nome do Comprador *</label>
+                        <input type="text" id="comprador" required placeholder="Nome completo do comprador">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="valor">Valor da Venda (R$) *</label>
+                        <input type="number" id="valor" required placeholder="0,00" step="0.01">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="pagamento">Forma de Pagamento *</label>
+                        <select id="pagamento" required>
+                            <option value="">Selecione...</option>
+                            <option value="Dinheiro">Dinheiro</option>
+                            <option value="Cartão de Crédito">Cartão</option>
+                            <option value="PIX">PIX</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="dataVenda">Data da Venda *</label>
+                        <input type="date" id="dataVenda" required>
+                    </div>
+                    
+                </div>
+                
+                <div class="button-group">
+                    <button type="submit" class="btn btn-primary">Registrar Venda</button>
+                    <button type="button" id="cancelar-venda" class="btn btn-secondary">Cancelar</button>
+                </div>
+            </form>
+        </section>
+        
+        <!-- Página 3: Consulta -->
+        <section id="consulta" class="page">
+            <h2>Consultar Aparelhos</h2>
+            
+            <div class="search-box">
+                <input type="text" id="search" placeholder="Buscar por modelo, tipo, problema ou número de série...">
+                <button id="btn-buscar" class="btn btn-primary">Buscar</button>
+                <button id="btn-limpar" class="btn btn-secondary">Limpar</button>
+            </div>
+            
+            <div style="overflow-x: auto;">
+                <table id="tabela-aparelhos">
+                    <thead>
+                        <tr>
+                            <th>Tipo</th>
+                            <th>Modelo</th>
+                            <th>Nº Série</th>
+                            <th>Problema</th>
+                            <th>Status</th>
+                            <th>Comprador</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabela-corpo">
+                        <!-- Dados serão inseridos aqui -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <p id="sem-dados" style="text-align: center; padding: 20px; color: #666; display: none;">
+                Nenhum aparelho encontrado.
+            </p>
+        </section>
+        
+        <footer>
+            <p>© 2024 Sistema de Controle de Vendas</p>
+            <p style="margin-top: 10px;">
+                <button id="btn-exportar" style="background: #3498db; color: white; border: none; padding: 8px 15px; border-radius: 3px; cursor: pointer;">
+                    Exportar Dados
+                </button>
+                <button id="btn-importar" style="background: #2ecc71; color: white; border: none; padding: 8px 15px; border-radius: 3px; cursor: pointer;">
+                    Importar Dados
+                </button>
+            </p>
+        </footer>
+    </div>
+
+    <!-- Modal de Informações Detalhadas -->
+    <div id="modal-info" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Informações Detalhadas</h3>
+                <span class="close-modal">&times;</span>
+            </div>
+            <div class="modal-body" id="modal-body-content">
+                <!-- Conteúdo será preenchido via JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Input oculto para importar -->
+    <input type="file" id="input-importar" accept=".json" style="display: none;">
+
+    <script>
+        // Dados salvos localmente
+        let aparelhos = JSON.parse(localStorage.getItem('aparelhos')) || [];
+        let vendas = JSON.parse(localStorage.getItem('vendas')) || [];
+        
+        // Elementos principais
+        const messageDiv = document.getElementById('message');
+        const tabelaCorpo = document.getElementById('tabela-corpo');
+        const semDados = document.getElementById('sem-dados');
+        const modal = document.getElementById('modal-info');
+        const modalContent = document.getElementById('modal-body-content');
+        const closeModalBtn = document.querySelector('.close-modal');
+        
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', function() {
+            // Configurar data atual
+            const hoje = new Date().toISOString().split('T')[0];
+            document.getElementById('data').value = hoje;
+            document.getElementById('dataVenda').value = hoje;
+            
+            // Configurar navegação
+            setupNavigation();
+            
+            // Configurar formulários
+            setupForms();
+            
+            // Configurar outros eventos
+            setupEvents();
+            
+            // Adicionar dados de exemplo se estiver vazio
+            if (aparelhos.length === 0) {
+                adicionarExemplos();
+            }
+            
+            // Carregar dados iniciais
+            atualizarListaVendas();
+            carregarTabela();
+        });
+        
+        function setupNavigation() {
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const pageId = this.dataset.page;
+                    
+                    // Atualizar botões ativos
+                    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Mostrar página
+                    document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+                    document.getElementById(pageId).classList.add('active');
+                    
+                    // Ações específicas por página
+                    if (pageId === 'venda') {
+                        atualizarListaVendas();
+                    } else if (pageId === 'consulta') {
+                        carregarTabela();
+                    }
+                });
+            });
+        }
+        
+        function setupForms() {
+            // Formulário de cadastro
+            document.getElementById('form-cadastro').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const aparelho = {
+                    id: Date.now(), // ID único
+                    tipo: document.getElementById('tipo').value,
+                    modelo: document.getElementById('modelo').value,
+                    numeroSerie: document.getElementById('numeroSerie').value,
+                    data: document.getElementById('data').value,
+                    problema: document.getElementById('problema').value,
+                    solucao: document.getElementById('solucao').value || '',
+                    vendido: false
+                };
+                
+                aparelhos.push(aparelho);
+                salvarLocalStorage();
+                
+                mostrarMensagem('Aparelho cadastrado com sucesso!', 'success');
+                this.reset();
+                document.getElementById('data').value = new Date().toISOString().split('T')[0];
+                
+                atualizarListaVendas();
+            });
+            
+            // Cancelar cadastro
+            document.getElementById('cancelar-cadastro').addEventListener('click', function() {
+                if (confirm('Limpar todos os campos?')) {
+                    document.getElementById('form-cadastro').reset();
+                    document.getElementById('data').value = new Date().toISOString().split('T')[0];
+                }
+            });
+            
+            // Formulário de venda
+            document.getElementById('form-venda').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const select = document.getElementById('modeloVenda');
+                const aparelhoId = parseInt(select.value);
+                
+                // Encontrar aparelho
+                const aparelho = aparelhos.find(a => a.id === aparelhoId);
+                
+                if (!aparelho) {
+                    mostrarMensagem('Aparelho não encontrado!', 'error');
+                    return;
+                }
+                
+                if (aparelho.vendido) {
+                    mostrarMensagem('Este aparelho já foi vendido!', 'error');
+                    return;
+                }
+                
+                const venda = {
+                    id: Date.now(),
+                    aparelhoId: aparelhoId,
+                    modelo: aparelho.modelo,
+                    comprador: document.getElementById('comprador').value,
+                    telefoneComprador: document.getElementById('telefoneComprador').value || '',
+                    valor: parseFloat(document.getElementById('valor').value),
+                    pagamento: document.getElementById('pagamento').value,
+                    dataVenda: document.getElementById('dataVenda').value
+                };
+                
+                // Marcar como vendido
+                aparelho.vendido = true;
+                aparelho.dataVenda = venda.dataVenda;
+                aparelho.comprador = venda.comprador;
+                aparelho.valorVenda = venda.valor;
+                aparelho.pagamento = venda.pagamento;
+                aparelho.telefoneComprador = venda.telefoneComprador;
+                
+                vendas.push(venda);
+                salvarLocalStorage();
+                
+                mostrarMensagem(`Venda registrada! Valor: R$ ${venda.valor.toFixed(2)}`, 'success');
+                this.reset();
+                document.getElementById('dataVenda').value = new Date().toISOString().split('T')[0];
+                
+                atualizarListaVendas();
+                carregarTabela();
+            });
+            
+            // Cancelar venda
+            document.getElementById('cancelar-venda').addEventListener('click', function() {
+                if (confirm('Cancelar registro de venda?')) {
+                    document.getElementById('form-venda').reset();
+                    document.getElementById('dataVenda').value = new Date().toISOString().split('T')[0];
+                }
+            });
+        }
+        
+        function setupEvents() {
+            // Busca
+            document.getElementById('btn-buscar').addEventListener('click', function() {
+                const termo = document.getElementById('search').value.toLowerCase();
+                carregarTabela(termo);
+            });
+            
+            document.getElementById('btn-limpar').addEventListener('click', function() {
+                document.getElementById('search').value = '';
+                carregarTabela();
+            });
+            
+            // Buscar ao pressionar Enter
+            document.getElementById('search').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    carregarTabela(this.value.toLowerCase());
+                }
+            });
+            
+            // Fechar modal
+            closeModalBtn.addEventListener('click', function() {
+                modal.style.display = 'none';
+            });
+            
+            // Fechar modal ao clicar fora
+            window.addEventListener('click', function(event) {
+                if (event.target === modal) {
+                    modal.style.display = 'none';
+                }
+            });
+            
+            // Exportar dados
+            document.getElementById('btn-exportar').addEventListener('click', function() {
+                const dados = {
+                    aparelhos: aparelhos,
+                    vendas: vendas,
+                    exportadoEm: new Date().toISOString()
+                };
+                
+                const dadosStr = JSON.stringify(dados, null, 2);
+                const blob = new Blob([dadosStr], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `backup-vendas-${new Date().toISOString().slice(0, 10)}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                
+                mostrarMensagem('Dados exportados com sucesso!', 'success');
+            });
+            
+            // Importar dados
+            document.getElementById('btn-importar').addEventListener('click', function() {
+                document.getElementById('input-importar').click();
+            });
+            
+            document.getElementById('input-importar').addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (!file) return;
+                
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    try {
+                        const dados = JSON.parse(event.target.result);
+                        
+                        if (!dados.aparelhos) {
+                            throw new Error('Formato de arquivo inválido');
+                        }
+                        
+                        if (confirm('Importar dados? Isso substituirá todos os dados atuais.')) {
+                            aparelhos = dados.aparelhos || [];
+                            vendas = dados.vendas || [];
+                            salvarLocalStorage();
+                            
+                            carregarTabela();
+                            atualizarListaVendas();
+                            mostrarMensagem('Dados importados com sucesso!', 'success');
+                        }
+                    } catch (error) {
+                        mostrarMensagem('Erro ao importar arquivo', 'error');
+                    }
+                    
+                    e.target.value = '';
+                };
+                reader.readAsText(file);
+            });
+        }
+        
+        // Funções principais
+        function salvarLocalStorage() {
+            localStorage.setItem('aparelhos', JSON.stringify(aparelhos));
+            localStorage.setItem('vendas', JSON.stringify(vendas));
+        }
+        
+        function mostrarMensagem(texto, tipo) {
+            messageDiv.textContent = texto;
+            messageDiv.className = `message ${tipo}`;
+            messageDiv.style.display = 'block';
+            
+            setTimeout(() => {
+                messageDiv.style.display = 'none';
+            }, 3000);
+        }
+        
+        function atualizarListaVendas() {
+            const select = document.getElementById('modeloVenda');
+            select.innerHTML = '<option value="">Selecione um aparelho...</option>';
+            
+            // Adicionar apenas aparelhos não vendidos
+            const disponiveis = aparelhos.filter(a => !a.vendido);
+            
+            if (disponiveis.length === 0) {
+                select.innerHTML = '<option value="">Nenhum aparelho disponível</option>';
+                return;
+            }
+            
+            disponiveis.forEach(aparelho => {
+                const option = document.createElement('option');
+                option.value = aparelho.id;
+                option.textContent = `${aparelho.modelo} (${aparelho.tipo})`;
+                select.appendChild(option);
+            });
+        }
+        
+        function carregarTabela(filtro = '') {
+            tabelaCorpo.innerHTML = '';
+            
+            let aparelhosFiltrados = aparelhos;
+            
+            if (filtro) {
+                aparelhosFiltrados = aparelhos.filter(a =>
+                    a.modelo.toLowerCase().includes(filtro) ||
+                    a.tipo.toLowerCase().includes(filtro) ||
+                    a.problema.toLowerCase().includes(filtro) ||
+                    a.numeroSerie.toLowerCase().includes(filtro) ||
+                    (a.comprador && a.comprador.toLowerCase().includes(filtro))
+                );
+            }
+            
+            if (aparelhosFiltrados.length === 0) {
+                tabelaCorpo.style.display = 'none';
+                semDados.style.display = 'block';
+                return;
+            }
+            
+            tabelaCorpo.style.display = 'table-row-group';
+            semDados.style.display = 'none';
+            
+            aparelhosFiltrados.forEach(aparelho => {
+                const linha = document.createElement('tr');
+                
+                const status = aparelho.vendido ? 
+                    `<span class="status-badge status-vendido">Vendido</span>` : 
+                    `<span class="status-badge status-disponivel">Disponível</span>`;
+                
+                const comprador = aparelho.vendido ? 
+                    aparelho.comprador : '—';
+                
+                linha.innerHTML = `
+                    <td>${aparelho.tipo}</td>
+                    <td>${aparelho.modelo}</td>
+                    <td>${aparelho.numeroSerie}</td>
+                    <td>${aparelho.problema.substring(0, 40)}${aparelho.problema.length > 40 ? '...' : ''}</td>
+                    <td>${status}</td>
+                    <td>${comprador}</td>
+                    <td>
+                        <div class="actions">
+                            <button class="action-btn info-btn" onclick="mostrarInformacoes(${aparelho.id})">
+                                Info
+                            </button>
+                            ${!aparelho.vendido ? `
+                                <button class="action-btn edit-btn" onclick="editarAparelho(${aparelho.id})">
+                                    Editar
+                                </button>
+                                <button class="action-btn delete-btn" onclick="excluirAparelho(${aparelho.id})">
+                                    Excluir
+                                </button>
+                            ` : ''}
+                        </div>
+                    </td>
+                `;
+                
+                tabelaCorpo.appendChild(linha);
+            });
+        }
+        
+        function adicionarExemplos() {
+            const exemplos = [
+                {
+                    id: 1,
+                    tipo: "Celular",
+                    modelo: "iPhone 12",
+                    numeroSerie: "SNIPH123456",
+                    data: "2024-01-15",
+                    problema: "Tela trincada após queda",
+                    solucao: "Substituição da tela",
+                    vendido: false
+                },
+                {
+                    id: 2,
+                    tipo: "Notebook",
+                    modelo: "Dell Inspiron 15",
+                    numeroSerie: "SNDELL654321",
+                    data: "2024-01-20",
+                    problema: "Não liga, problema na fonte",
+                    solucao: "Substituição da fonte",
+                    vendido: true,
+                    dataVenda: "2024-01-25",
+                    comprador: "Carlos Oliveira",
+                    valorVenda: 1500.00,
+                    pagamento: "PIX",
+                    telefoneComprador: "(11) 98765-4321"
+                },
+                {
+                    id: 3,
+                    tipo: "Notebook",
+                    modelo: "Acer Aspire 5",
+                    numeroSerie: "12145",
+                    data: "2024-01-18",
+                    problema: "Problema no magnetron",
+                    solucao: "Troca do magnetron",
+                    vendido: true,
+                    dataVenda: "2024-01-22",
+                    comprador: "Ana Paula Costa",
+                    valorVenda: 420.00,
+                    pagamento: "Cartão de Crédito",
+                    telefoneComprador: "(11) 91234-5678"
+                }
+            ];
+            
+            const vendasExemplo = [
+                {
+                    id: 1001,
+                    aparelhoId: 2,
+                    modelo: "Dell Inspiron 15",
+                    comprador: "Carlos Oliveira",
+                    telefoneComprador: "(11) 98765-4321",
+                    valor: 1500.00,
+                    pagamento: "PIX",
+                    dataVenda: "2024-01-25"
+                },
+                {
+                    id: 1002,
+                    aparelhoId: 3,
+                    modelo: "Acer Aspire 5",
+                    comprador: "Ana Paula Costa",
+                    telefoneComprador: "(11) 91234-5678",
+                    valor: 420.00,
+                    pagamento: "Cartão de Crédito",
+                    dataVenda: "2024-01-22"
+                }
+            ];
+            
+            aparelhos.push(...exemplos);
+            vendas.push(...vendasExemplo);
+            salvarLocalStorage();
+        }
+        
+        // Função para mostrar informações detalhadas no modal
+        window.mostrarInformacoes = function(id) {
+            const aparelho = aparelhos.find(a => a.id === id);
+            if (!aparelho) return;
+            
+            const venda = vendas.find(v => v.aparelhoId === id);
+            
+            // Formatar datas
+            const formatarData = (dataStr) => {
+                if (!dataStr) return '—';
+                const data = new Date(dataStr);
+                return data.toLocaleDateString('pt-BR');
+            };
+            
+            // Formatar valor em reais
+            const formatarMoeda = (valor) => {
+                if (!valor) return 'R$ 0,00';
+                return `R$ ${parseFloat(valor).toFixed(2).replace('.', ',')}`;
+            };
+            
+            // Criar conteúdo do modal
+            modalContent.innerHTML = `
+                <div class="info-section">
+                    <h4>Informações do Aparelho</h4>
+                    <div class="info-item">
+                        <span class="info-label">Tipo:</span>
+                        <span class="info-value">${aparelho.tipo}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Modelo:</span>
+                        <span class="info-value">${aparelho.modelo}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Número de Série:</span>
+                        <span class="info-value">${aparelho.numeroSerie}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Data de Entrada:</span>
+                        <span class="info-value">${formatarData(aparelho.data)}</span>
+                    </div>
+                </div>
+                
+                <div class="info-section">
+                    <h4>Diagnóstico</h4>
+                    <div class="info-item">
+                        <span class="info-label">Status:</span>
+                        <span class="info-value">
+                            ${aparelho.vendido ? 
+                                '<span class="status-badge status-vendido">Vendido</span>' : 
+                                '<span class="status-badge status-disponivel">Disponível</span>'}
+                        </span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Problema:</span>
+                        <span class="info-value">${aparelho.problema}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Solução:</span>
+                        <span class="info-value">${aparelho.solucao || 'Não informada'}</span>
+                    </div>
+                </div>
+                
+                ${aparelho.vendido ? `
+                    <div class="info-section">
+                        <h4>Informações da Venda</h4>
+                        <div class="info-item">
+                            <span class="info-label">Comprador:</span>
+                            <span class="info-value">${aparelho.comprador}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Valor da Venda:</span>
+                            <span class="info-value">${formatarMoeda(aparelho.valorVenda)}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Forma de Pagamento:</span>
+                            <span class="info-value">${aparelho.pagamento}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Data da Venda:</span>
+                            <span class="info-value">${formatarData(aparelho.dataVenda)}</span>
+                        </div>
+                        ${aparelho.telefoneComprador ? `
+                            <div class="info-item">
+                                <span class="info-label">Telefone:</span>
+                                <span class="info-value">${aparelho.telefoneComprador}</span>
+                            </div>
+                        ` : ''}
+                    </div>
+                ` : ''}
+                
+                <div style="margin-top: 20px; text-align: center;">
+                    ${!aparelho.vendido ? `
+                        <button onclick="editarAparelho(${aparelho.id})" style="background: #f39c12; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; margin-right: 10px;">
+                            Editar Aparelho
+                        </button>
+                    ` : ''}
+                    <button onclick="modal.style.display='none'" style="background: #95a5a6; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer;">
+                        Fechar
+                    </button>
+                </div>
+            `;
+            
+            // Mostrar modal
+            modal.style.display = 'block';
+        };
+        
+        // Funções globais para os botões da tabela
+        window.editarAparelho = function(id) {
+            const aparelho = aparelhos.find(a => a.id === id);
+            if (!aparelho) return;
+            
+            if (aparelho.vendido) {
+                mostrarMensagem('Não é possível editar aparelho vendido', 'error');
+                return;
+            }
+            
+            // Preencher formulário
+            document.getElementById('tipo').value = aparelho.tipo;
+            document.getElementById('modelo').value = aparelho.modelo;
+            document.getElementById('numeroSerie').value = aparelho.numeroSerie;
+            document.getElementById('data').value = aparelho.data;
+            document.getElementById('problema').value = aparelho.problema;
+            document.getElementById('solucao').value = aparelho.solucao || '';
+            
+            // Mudar para página de cadastro
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            document.querySelector('[data-page="cadastro"]').classList.add('active');
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById('cadastro').classList.add('active');
+            
+            // Mudar comportamento do botão salvar
+            const form = document.getElementById('form-cadastro');
+            const btnSalvar = form.querySelector('button[type="submit"]');
+            
+            btnSalvar.textContent = 'Atualizar Aparelho';
+            
+            // Substituir evento de submit
+            const originalSubmitHandler = form.onsubmit;
+            const handler = function(e) {
+                e.preventDefault();
+                
+                // Atualizar aparelho
+                aparelho.tipo = document.getElementById('tipo').value;
+                aparelho.modelo = document.getElementById('modelo').value;
+                aparelho.numeroSerie = document.getElementById('numeroSerie').value;
+                aparelho.data = document.getElementById('data').value;
+                aparelho.problema = document.getElementById('problema').value;
+                aparelho.solucao = document.getElementById('solucao').value;
+                
+                salvarLocalStorage();
+                mostrarMensagem('Aparelho atualizado!', 'success');
+                
+                // Resetar formulário e evento
+                form.reset();
+                document.getElementById('data').value = new Date().toISOString().split('T')[0];
+                btnSalvar.textContent = 'Salvar Aparelho';
+                form.removeEventListener('submit', handler);
+                form.onsubmit = originalSubmitHandler;
+                
+                // Atualizar tabela e lista
+                carregarTabela();
+                atualizarListaVendas();
+            };
+            
+            form.removeEventListener('submit', originalSubmitHandler);
+            form.addEventListener('submit', handler);
+        };
+        
+        window.excluirAparelho = function(id) {
+            const aparelho = aparelhos.find(a => a.id === id);
+            
+            if (!aparelho) return;
+            
+            if (aparelho.vendido) {
+                mostrarMensagem('Não é possível excluir aparelho vendido', 'error');
+                return;
+            }
+            
+            if (confirm('Tem certeza que deseja excluir este aparelho?\n\nEsta ação não pode ser desfeita.')) {
+                aparelhos = aparelhos.filter(a => a.id !== id);
+                salvarLocalStorage();
+                
+                carregarTabela();
+                atualizarListaVendas();
+                mostrarMensagem('Aparelho excluído!', 'success');
+            }
+        };
+    </script>
+</body>
+</html>
